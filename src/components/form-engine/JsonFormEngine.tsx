@@ -13,7 +13,7 @@
 //   8. Value is object[]               → RepeatableGroup (recursive per item)
 //   9. Value is plain object           → Fieldset (recursive)
 
-import React from 'react';
+import React from "react";
 import {
   TextWidget,
   TextareaWidget,
@@ -22,14 +22,33 @@ import {
   TagListEditor,
   RepeatableGroup,
   Fieldset,
-} from './Widgets';
+} from "./Widgets";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Key hint matchers
 // ─────────────────────────────────────────────────────────────────────────────
 
-const URL_KEY_HINTS = ['_url', '_href', 'image', 'logo', 'banner', 'photo', 'icon', 'src', 'thumbnail'];
-const LONG_TEXT_KEY_HINTS = ['description', 'answer', 'content', 'body', 'summary', 'bio', 'note', 'text'];
+const URL_KEY_HINTS = [
+  "_url",
+  "_href",
+  "image",
+  "logo",
+  "banner",
+  "photo",
+  "icon",
+  "src",
+  "thumbnail",
+];
+const LONG_TEXT_KEY_HINTS = [
+  "description",
+  "answer",
+  "content",
+  "body",
+  "summary",
+  "bio",
+  "note",
+  "text",
+];
 
 function isUrlKey(key: string): boolean {
   const lower = key.toLowerCase();
@@ -42,15 +61,19 @@ function isLongTextKey(key: string): boolean {
 }
 
 function isStringArray(val: unknown): val is string[] {
-  return Array.isArray(val) && val.every((v) => typeof v === 'string');
+  return Array.isArray(val) && val.every((v) => typeof v === "string");
 }
 
 function isObjectArray(val: unknown): val is Record<string, unknown>[] {
-  return Array.isArray(val) && val.length >= 0 && (val.length === 0 || typeof val[0] === 'object' && val[0] !== null);
+  return (
+    Array.isArray(val) &&
+    val.length >= 0 &&
+    (val.length === 0 || (typeof val[0] === "object" && val[0] !== null))
+  );
 }
 
 function isPlainObject(val: unknown): val is Record<string, unknown> {
-  return typeof val === 'object' && val !== null && !Array.isArray(val);
+  return typeof val === "object" && val !== null && !Array.isArray(val);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -64,30 +87,49 @@ interface FieldRendererProps {
   depth?: number;
 }
 
-export function FieldRenderer({ fieldKey, value, onChange, depth = 0 }: FieldRendererProps) {
+export function FieldRenderer({
+  fieldKey,
+  value,
+  onChange,
+  depth = 0,
+}: FieldRendererProps) {
   // Skip null/undefined
   if (value === null || value === undefined) return null;
 
   // Number
-  if (typeof value === 'number') {
+  if (typeof value === "number") {
     return (
-      <NumberWidget
-        fieldKey={fieldKey}
-        value={value}
-        onChange={onChange}
-      />
+      <NumberWidget fieldKey={fieldKey} value={value} onChange={onChange} />
     );
   }
 
   // String
-  if (typeof value === 'string') {
+  if (typeof value === "string") {
     if (isUrlKey(fieldKey)) {
-      return <UrlWidget fieldKey={fieldKey} value={value} onChange={(v) => onChange(v)} />;
+      return (
+        <UrlWidget
+          fieldKey={fieldKey}
+          value={value}
+          onChange={(v) => onChange(v)}
+        />
+      );
     }
     if (isLongTextKey(fieldKey)) {
-      return <TextareaWidget fieldKey={fieldKey} value={value} onChange={(v) => onChange(v)} />;
+      return (
+        <TextareaWidget
+          fieldKey={fieldKey}
+          value={value}
+          onChange={(v) => onChange(v)}
+        />
+      );
     }
-    return <TextWidget fieldKey={fieldKey} value={value} onChange={(v) => onChange(v)} />;
+    return (
+      <TextWidget
+        fieldKey={fieldKey}
+        value={value}
+        onChange={(v) => onChange(v)}
+      />
+    );
   }
 
   // String array
@@ -133,11 +175,11 @@ export function FieldRenderer({ fieldKey, value, onChange, depth = 0 }: FieldRen
   }
 
   // Boolean (edge case)
-  if (typeof value === 'boolean') {
+  if (typeof value === "boolean") {
     return (
       <div className="flex items-center gap-3">
         <label className="text-xs font-semibold text-zinc-600 uppercase tracking-wider">
-          {fieldKey.replace(/_/g, ' ')}
+          {fieldKey.replace(/_/g, " ")}
         </label>
         <input
           type="checkbox"
@@ -170,7 +212,7 @@ export default function JsonFormEngine({
   data,
   onChange,
   depth = 0,
-  skipKeys = ['id', '__v', 'created_at'],
+  skipKeys = ["id", "__v", "created_at"],
 }: JsonFormEngineProps) {
   const handleFieldChange = (key: string, newValue: unknown) => {
     onChange({ ...data, [key]: newValue });
@@ -180,15 +222,19 @@ export default function JsonFormEngine({
     <div className="space-y-5">
       {Object.entries(data)
         .filter(([key]) => !skipKeys.includes(key))
-        .map(([key, value]) => (
-          <FieldRenderer
-            key={key}
-            fieldKey={key}
-            value={value}
-            onChange={(updated) => handleFieldChange(key, updated)}
-            depth={depth}
-          />
-        ))}
+        .map(([key, value]) => {
+          const props = {
+            fieldKey: key,
+            value,
+            onChange: (updated: unknown) => handleFieldChange(key, updated),
+            depth,
+          };
+
+          return React.createElement(FieldRenderer, {
+            ...props,
+            key: `${depth}-${key}`,
+          });
+        })}
     </div>
   );
 }

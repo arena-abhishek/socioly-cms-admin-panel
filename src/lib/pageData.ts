@@ -14,7 +14,7 @@ import {
   FALLBACK_ABOUT,
   workProcessData,
   clientsData,
-} from './homepage';
+} from './hompage';
 
 // Inline fallbacks for sections that live in homepage.ts as const
 const FALLBACK_WHY_CHOOSE_US = {

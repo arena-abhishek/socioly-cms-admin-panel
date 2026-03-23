@@ -23,7 +23,7 @@ export default function App() {
 
           {/* Pages */}
 
-          <Route path="/pages" element={<PagesList />} />
+          <Route path="/pages" element={<PagesList1 />} />
           <Route path="/pages/edit/:id" element={<PageEdit />} />
 
           {/* <Route path="/pages" element={<PagesList />} />
