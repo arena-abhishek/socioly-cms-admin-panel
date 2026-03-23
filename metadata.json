@@ -1,0 +1,5 @@
+{
+  "name": "CMS Admin Panel",
+  "description": "A production-ready CMS Admin Panel with Supabase integration, featuring full CRUD for pages, blogs, services, and more.",
+  "requestFramePermissions": []
+}
